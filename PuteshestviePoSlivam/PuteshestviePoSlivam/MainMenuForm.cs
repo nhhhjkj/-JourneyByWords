@@ -56,8 +56,8 @@ namespace PuteshestviePoSlivam
         private void btnTwoPlayers_Click(object sender, EventArgs e)
         {
             selectedPlayerCount = 2;
-            lblPlayer1Name.Visible = false;
-            textBoxPlayer1Name.Visible = false;
+            lblPlayer1Name.Visible = true;
+            textBoxPlayer1Name.Visible = true;
 
             ShowNameEntry();
         }

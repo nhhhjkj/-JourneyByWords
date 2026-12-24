@@ -8,9 +8,6 @@ namespace PuteshestviePoSlivam
 
         private int playersCount = 1;
 
-        private string player1Name = "Игрок 1";
-        private string player2Name = "Игрок 2";
-
         private int player1Position = 1;
         private int player2Position = 1;
 
@@ -22,9 +19,6 @@ namespace PuteshestviePoSlivam
 
         // Состояние игры
         private bool gameFinished = false;
-
-        // Защита от повторного ответа на вопрос
-        private bool answerSelected = false;
         public FormGame()
         {
             InitializeComponent();
@@ -45,6 +39,7 @@ namespace PuteshestviePoSlivam
         public FormGame(int playersCount, string player1Name, string player2Name) : this()
         {
             lblPlayer1Name.Text = player1Name;
+            this.playersCount = playersCount;
             
             if(playersCount == 1)
             {
@@ -55,6 +50,7 @@ namespace PuteshestviePoSlivam
                 pnlPlayer2.Visible = true;
                 lblPlayer2Name.Text = player2Name;
             }
+            UpdatePlayerPositions();
         }
 
         private void InitializeMenuEvents()
@@ -124,6 +120,16 @@ namespace PuteshestviePoSlivam
 
             dataGridViewBoard.Rows[4].Cells[5].Style.ForeColor =
                 Color.White;
+
+
+            dataGridViewBoard.DefaultCellStyle.Alignment = 
+                DataGridViewContentAlignment.MiddleCenter;
+
+            dataGridViewBoard.DefaultCellStyle.WrapMode =
+                DataGridViewTriState.True;
+
+            dataGridViewBoard.DefaultCellStyle.Font =
+                new Font("Segoe UI", 10, FontStyle.Bold);
         }
         private void StartQuestionTimer()
         {
@@ -161,9 +167,115 @@ namespace PuteshestviePoSlivam
 
         private void btnRollDice_Click(object sender, EventArgs e)
         {
+            // Проверяем, не закончилась ли игра
+            if (gameFinished)
+            {
+                MessageBox.Show("Игра уже завершена!");
+                return;
+            }
+
+            // Бросаем кубик
             int diceNumber = random.Next(1, 7);
 
             lblDice.Text = "Кубик: " + diceNumber;
+
+            // Перемещаем первого игрока
+            if (currentPlayer == 1)
+            {
+                player1Position += diceNumber;
+
+                if (player1Position >= 30)
+                {
+                    player1Position = 30;
+                    gameFinished = true;
+                    UpdatePlayerPositions();
+
+                    MessageBox.Show("Первый игрок победил!");
+                    return;
+                }
+
+                MessageBox.Show(
+                    "Ход первого игрока.\n" +
+                    "Выпало: " + diceNumber +
+                    "\nПозиция: " + player1Position
+                );
+            }
+            // Перемещаем второго игрока
+            else
+            {
+                player2Position += diceNumber;
+
+                if (player2Position >= 30)
+                {
+                    player2Position = 30;
+                    gameFinished = true;
+                    UpdatePlayerPositions();
+                    MessageBox.Show("Второй игрок победил!");
+                    return;
+                }
+
+                MessageBox.Show(
+                    "Ход второго игрока.\n" +
+                    "Выпало: " + diceNumber +
+                    "\nПозиция: " + player2Position
+                );
+            }
+            UpdatePlayerPositions();
+
+            // Передаём ход следующему игроку
+            if (playersCount == 2)
+            {
+                if (currentPlayer == 1)
+                {
+                    currentPlayer = 2;
+                }
+                else
+                {
+                    currentPlayer = 1;
+                }
+            }
+        }
+
+        private DataGridViewCell GetCellByPosition(int position)
+        {
+            int row = (position - 1) / 6;
+            int column = (position - 1) % 6;
+
+            // Вторая и четвёртая строки нумеруются справа налево
+            if (row % 2 == 1)
+            {
+                column = 5 - column;
+            }
+
+            return dataGridViewBoard.Rows[row].Cells[column];
+        }
+
+        private void UpdatePlayerPositions()
+        {
+            // Очищаем старые обозначения
+            for (int i = 1; i <= 30; i++)
+            {
+                GetCellByPosition(i).Value = i.ToString();
+            }
+
+            // Первый игрок
+            GetCellByPosition(player1Position).Value =
+                player1Position + "\nИ1";
+
+            // Второй игрок
+            if (playersCount == 2)
+            {
+                if (player1Position == player2Position)
+                {
+                    GetCellByPosition(player1Position).Value =
+                        player1Position + "\nИ1 | И2";
+                }
+                else
+                {
+                    GetCellByPosition(player2Position).Value =
+                        player2Position + "\nИ2";
+                }
+            }
         }
 
         private void dataGridViewBoard_CellContentClick(object sender, DataGridViewCellEventArgs e)
