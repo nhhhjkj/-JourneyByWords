@@ -12,13 +12,11 @@ namespace PuteshestviePoSlivam
 {
     public partial class MainMenuForm : Form
     {
+        private int selectedPlayerCount = 1;
         public MainMenuForm()
         {
-            InitializeComponent();
-        }
-        private void MainMenuForm_Load(object sender, EventArgs e)
-        {
 
+            InitializeComponent();
         }
         private void ShowModeSelection()
         {
@@ -26,6 +24,7 @@ namespace PuteshestviePoSlivam
             btnRules.Visible = false;
             btnRecords.Visible = false;
             btnExit.Visible = false;
+            pnlNameEnpty.Visible = false;
 
             btnOnePlayer.Visible = true;
             btnTwoPlayers.Visible = true;
@@ -34,11 +33,33 @@ namespace PuteshestviePoSlivam
             lblMenuTitle.Text = "ВЫБЕРИТЕ РЕЖИМ ИГРЫ";
         }
 
+        private void ShowNameEntry()
+        {
+            btnOnePlayer.Visible = false;
+            btnTwoPlayers.Visible = false;
+            btnBack.Visible = false;
+
+            pnlNameEnpty.Visible = true;
+            pnlNameEnpty.BringToFront();
+        }
+
+
         private void btnOnePlayer_Click(object sender, EventArgs e)
         {
-            FormGame game = new FormGame();
-            game.Show();
-            this.Hide();
+            selectedPlayerCount = 1;
+            lblPlayer2Name.Visible = false;
+            textBoxPlayer2Name.Visible = false;
+
+            ShowNameEntry();
+        }
+
+        private void btnTwoPlayers_Click(object sender, EventArgs e)
+        {
+            selectedPlayerCount = 2;
+            lblPlayer1Name.Visible = false;
+            textBoxPlayer1Name.Visible = false;
+
+            ShowNameEntry();
         }
 
         private void btnNewGame_Click(object sender, EventArgs e)
@@ -64,12 +85,6 @@ namespace PuteshestviePoSlivam
             ShowModeSelection();
         }
 
-        private void btnTwoPlayers_Click(object sender, EventArgs e)
-        {
-            FormGame game = new FormGame();
-            game.Show();
-            this.Hide();
-        }
 
         private void lblMenuTitle_Click(object sender, EventArgs e)
         {
@@ -79,6 +94,50 @@ namespace PuteshestviePoSlivam
         private void btnExit_Click(object sender, EventArgs e)
         {
             Application.Exit();
+        }
+
+        private void btnBackToMode_Click(object sender, EventArgs e)
+        {
+            ShowModeSelection();
+        }
+        private void MainMenuForm_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnStartGame_Click(object sender, EventArgs e)
+        {
+            string player1Name = textBoxPlayer1Name.Text.Trim();
+            string player2Name = textBoxPlayer2Name.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(player1Name))
+            {
+                MessageBox.Show("Введите имя первого игрока.");
+                textBoxPlayer1Name.Focus();
+                return;
+            }
+
+            if (selectedPlayerCount == 2 &&
+                string.IsNullOrWhiteSpace(player2Name))
+            {
+                MessageBox.Show("Введите имя второго игрока.");
+                textBoxPlayer2Name.Focus();
+                return;
+            }
+
+            if (selectedPlayerCount == 1)
+            {
+                player2Name = "";
+            }
+
+            FormGame game = new FormGame(
+                selectedPlayerCount,
+                player1Name,
+                player2Name
+            );
+
+            game.Show();
+            this.Hide();
         }
     }
 }

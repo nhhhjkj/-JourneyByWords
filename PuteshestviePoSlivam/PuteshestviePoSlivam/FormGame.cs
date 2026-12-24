@@ -5,6 +5,26 @@ namespace PuteshestviePoSlivam
         private int remainingTime = 30;
 
         private Random random = new Random();
+
+        private int playersCount = 1;
+
+        private string player1Name = "Игрок 1";
+        private string player2Name = "Игрок 2";
+
+        private int player1Position = 1;
+        private int player2Position = 1;
+
+        private int player1Score = 0;
+        private int player2Score = 0;
+
+        // Номер игрока, чей сейчас ход
+        private int currentPlayer = 1;
+
+        // Состояние игры
+        private bool gameFinished = false;
+
+        // Защита от повторного ответа на вопрос
+        private bool answerSelected = false;
         public FormGame()
         {
             InitializeComponent();
@@ -19,6 +39,22 @@ namespace PuteshestviePoSlivam
 
             StartQuestionTimer();
 
+        }
+
+
+        public FormGame(int playersCount, string player1Name, string player2Name) : this()
+        {
+            lblPlayer1Name.Text = player1Name;
+            
+            if(playersCount == 1)
+            {
+                pnlPlayer2.Visible = false;
+            }
+            else
+            {
+                pnlPlayer2.Visible = true;
+                lblPlayer2Name.Text = player2Name;
+            }
         }
 
         private void InitializeMenuEvents()

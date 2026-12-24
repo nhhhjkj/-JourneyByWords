@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormGame));
             menuStripMain = new MenuStrip();
             gameToolStripMenuItem = new ToolStripMenuItem();
@@ -148,14 +148,14 @@
             dataGridViewBoard.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridViewBoard.ColumnHeadersVisible = false;
             dataGridViewBoard.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2, Column3, Column4, Column5, Column6 });
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle2.BackColor = Color.FromArgb(235, 217, 184);
-            dataGridViewCellStyle2.Font = new Font("Georgia", 18F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 204);
-            dataGridViewCellStyle2.ForeColor = Color.FromArgb(113, 59, 53);
-            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(210, 172, 104);
-            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(240, 232, 216);
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
-            dataGridViewBoard.DefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle1.BackColor = Color.FromArgb(235, 217, 184);
+            dataGridViewCellStyle1.Font = new Font("Georgia", 18F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 204);
+            dataGridViewCellStyle1.ForeColor = Color.FromArgb(113, 59, 53);
+            dataGridViewCellStyle1.SelectionBackColor = Color.FromArgb(210, 172, 104);
+            dataGridViewCellStyle1.SelectionForeColor = Color.FromArgb(240, 232, 216);
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
+            dataGridViewBoard.DefaultCellStyle = dataGridViewCellStyle1;
             dataGridViewBoard.GridColor = Color.FromArgb(196, 154, 82);
             dataGridViewBoard.Location = new Point(30, 100);
             dataGridViewBoard.MultiSelect = false;
