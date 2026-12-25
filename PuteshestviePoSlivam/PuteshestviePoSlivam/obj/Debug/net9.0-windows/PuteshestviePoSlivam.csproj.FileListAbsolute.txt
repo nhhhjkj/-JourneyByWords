@@ -19,3 +19,4 @@ C:\Users\vimar\Desktop\PuteshestviePoSlivam\PuteshestviePoSlivam\obj\Debug\net9.
 C:\Users\vimar\Desktop\PuteshestviePoSlivam\PuteshestviePoSlivam\obj\Debug\net9.0-windows\PuteshestviePoSlivam.RecordsForm.resources
 C:\Users\vimar\Desktop\PuteshestviePoSlivam\PuteshestviePoSlivam\obj\Debug\net9.0-windows\PuteshestviePoSlivam.ResultsForm.resources
 C:\Users\vimar\Desktop\PuteshestviePoSlivam\PuteshestviePoSlivam\obj\Debug\net9.0-windows\PuteshestviePoSlivam.Properties.Resources.resources
+C:\Users\vimar\Desktop\PuteshestviePoSlivam\PuteshestviePoSlivam\bin\Debug\net9.0-windows\questions.json

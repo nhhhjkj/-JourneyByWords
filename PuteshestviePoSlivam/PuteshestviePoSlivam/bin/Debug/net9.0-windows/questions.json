@@ -1,0 +1,22 @@
+﻿[
+  {
+    "OsetWord": "осетинское слово 1",
+    "RusWord": "русский перевод 1",
+    "Difficulty": "Easy"
+  },
+  {
+    "OsetWord": "осетинское слово 2",
+    "RusWord": "русский перевод 2",
+    "Difficulty": "Medium"
+  },
+  {
+    "OsetWord": "осетинское слово 3",
+    "RusWord": "русский перевод 3",
+    "Difficulty": "Hard"
+  },
+  {
+    "OsetWord": "осетинское слово 4",
+    "RusWord": "русский перевод 4",
+    "Difficulty": "Easy"
+  }
+]
