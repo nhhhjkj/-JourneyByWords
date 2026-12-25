@@ -11,6 +11,15 @@ namespace PuteshestviePoSlivam
         private int player1Position = 1;
         private int player2Position = 1;
 
+        // Клетка, на которую игрок должен перейти после ответа
+        private int targetPosition = 1;
+
+        // Выпало на кубике
+        private int diceNumber = 0;
+
+        // Ожидается ли ответ на вопрос
+        private bool waitingForAnswer = false;
+
         private int player1Score = 0;
         private int player2Score = 0;
 
@@ -19,6 +28,7 @@ namespace PuteshestviePoSlivam
 
         // Состояние игры
         private bool gameFinished = false;
+        private string correctAnswer = "";
         public FormGame()
         {
             InitializeComponent();
@@ -30,8 +40,9 @@ namespace PuteshestviePoSlivam
             SetupBoardNumbers();
             SetupBoardStyle();
             InitializeMenuEvents();
+            InitializeAnswerEvents();
 
-            StartQuestionTimer();
+            
 
         }
 
@@ -145,13 +156,27 @@ namespace PuteshestviePoSlivam
         private void timerQuestion_Tick(object sender, EventArgs e)
         {
             remainingTime--;
+
             lblTimer.Text = "Время: " + remainingTime + " сек.";
 
             if (remainingTime <= 0)
             {
                 timerQuestion.Stop();
-                MessageBox.Show("Время вышло!");
-                lblTimer.Text = "Время закончилось!";
+
+                MessageBox.Show("Время вышло! Очко не начисляется.");
+
+                waitingForAnswer = false;
+
+                UpdatePlayerPositions();
+
+
+                if (playersCount == 2)
+                {
+                    currentPlayer = currentPlayer == 1 ? 2 : 1;
+                    lblCurrentTurn.Text = "Ход игрока " + currentPlayer;
+                }
+
+                pnlQuestion.Visible = false;
             }
         }
 
@@ -167,74 +192,124 @@ namespace PuteshestviePoSlivam
 
         private void btnRollDice_Click(object sender, EventArgs e)
         {
-            // Проверяем, не закончилась ли игра
+            // Проверяем, закончилась ли игра
             if (gameFinished)
             {
                 MessageBox.Show("Игра уже завершена!");
                 return;
             }
 
+            // Проверяем, отвечает ли игрок на вопрос
+            if (waitingForAnswer)
+            {
+                MessageBox.Show("Сначала ответьте на задание!");
+                return;
+            }
+
             // Бросаем кубик
-            int diceNumber = random.Next(1, 7);
+            diceNumber = random.Next(1, 7);
 
             lblDice.Text = "Кубик: " + diceNumber;
 
-            // Перемещаем первого игрока
+            // Определяем будущую позицию игрока
             if (currentPlayer == 1)
             {
-                player1Position += diceNumber;
-
-                if (player1Position >= 30)
-                {
-                    player1Position = 30;
-                    gameFinished = true;
-                    UpdatePlayerPositions();
-
-                    MessageBox.Show("Первый игрок победил!");
-                    return;
-                }
-
-                MessageBox.Show(
-                    "Ход первого игрока.\n" +
-                    "Выпало: " + diceNumber +
-                    "\nПозиция: " + player1Position
-                );
+                targetPosition = Math.Min(player1Position + diceNumber, 30);
             }
-            // Перемещаем второго игрока
             else
             {
-                player2Position += diceNumber;
-
-                if (player2Position >= 30)
-                {
-                    player2Position = 30;
-                    gameFinished = true;
-                    UpdatePlayerPositions();
-                    MessageBox.Show("Второй игрок победил!");
-                    return;
-                }
-
-                MessageBox.Show(
-                    "Ход второго игрока.\n" +
-                    "Выпало: " + diceNumber +
-                    "\nПозиция: " + player2Position
-                );
+                targetPosition = Math.Min(player2Position + diceNumber, 30);
             }
-            UpdatePlayerPositions();
 
-            // Передаём ход следующему игроку
-            if (playersCount == 2)
+            // Запоминаем, что теперь нужно ответить
+            waitingForAnswer = true;
+
+            // Показываем задание
+            ShowQuestion();
+        }
+
+        private void ShowQuestion()
+        {
+            pnlQuestion.Visible = true;
+
+            lblQuestion.Text = "Выберите правильный перевод слова:\n«фыд»";
+
+            lblAnswer1.Text = "дом";
+            lblAnswer2.Text = "лес";
+            lblAnswer3.Text = "вода";
+            lblAnswer4.Text = "гора";
+
+            correctAnswer = "дом";
+
+            StartQuestionTimer();
+        }
+
+        private void InitializeAnswerEvents()
+        {
+            lblAnswer1.Click += Answer_Click;
+            lblAnswer2.Click += Answer_Click;
+            lblAnswer3.Click += Answer_Click;
+            lblAnswer4.Click += Answer_Click;
+        }
+
+        private void Answer_Click(object sender, EventArgs e)
+        {
+            if (!waitingForAnswer)
+                return;
+
+            Label selectedAnswer = sender as Label;
+
+            StopQuestionTimer();
+
+            if (selectedAnswer.Text == correctAnswer)
             {
+                MessageBox.Show("Правильно! Вы получаете 1 очко.");
+
                 if (currentPlayer == 1)
                 {
-                    currentPlayer = 2;
+                    player1Score++;
+                    lblPayer1Score.Text = "Очки: " + player1Score;
+                    player1Position = targetPosition;
                 }
                 else
                 {
-                    currentPlayer = 1;
+                    player2Score++;
+                    lblPayer2Score.Text = "Очки: " + player2Score;
+                    player2Position = targetPosition;
                 }
             }
+            else
+            {
+                MessageBox.Show("Неправильно! Очко не начисляется.");
+            }
+
+            waitingForAnswer = false;
+            UpdatePlayerPositions();
+
+            if (currentPlayer == 1 && player1Position >= 30)
+            {
+                gameFinished = true;
+                OpenResults(lblPlayer1Name.Text, player1Score, player2Score);
+                return;
+            }
+
+            if (currentPlayer == 2 && player2Position >= 30)
+            {
+                gameFinished = true;
+                OpenResults(lblPlayer2Name.Text, player1Score, player2Score);
+                return;
+            }
+
+
+            if (playersCount == 2)
+            {
+                currentPlayer = currentPlayer == 1 ? 2 : 1;
+                lblCurrentTurn.Text = "Ход игрока " + currentPlayer;
+            }
+
+            pnlQuestion.Visible = false;
         }
+
 
         private DataGridViewCell GetCellByPosition(int position)
         {

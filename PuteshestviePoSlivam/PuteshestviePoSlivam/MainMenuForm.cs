@@ -12,7 +12,7 @@ namespace PuteshestviePoSlivam
 {
     public partial class MainMenuForm : Form
     {
-        private int selectedPlayerCount = 1;
+        private int selectedPlayerCount = 0;
         public MainMenuForm()
         {
 
@@ -20,6 +20,8 @@ namespace PuteshestviePoSlivam
         }
         private void ShowModeSelection()
         {
+            selectedPlayerCount = 0;
+
             btnNewGame.Visible = false;
             btnRules.Visible = false;
             btnRecords.Visible = false;
@@ -41,6 +43,23 @@ namespace PuteshestviePoSlivam
 
             pnlNameEnpty.Visible = true;
             pnlNameEnpty.BringToFront();
+
+            if (selectedPlayerCount == 1)
+            {
+                lblPlayer1Name.Visible = true;
+                textBoxPlayer1Name.Visible = true;
+
+                lblPlayer2Name.Visible = false;
+                textBoxPlayer2Name.Visible = false;
+            }
+            else if (selectedPlayerCount == 2)
+            {
+                lblPlayer1Name.Visible = true;
+                textBoxPlayer1Name.Visible = true;
+
+                lblPlayer2Name.Visible = true;
+                textBoxPlayer2Name.Visible = true;
+            }
         }
 
 
@@ -82,6 +101,11 @@ namespace PuteshestviePoSlivam
 
         private void btnBack_Click(object sender, EventArgs e)
         {
+            selectedPlayerCount = 0;
+
+            textBoxPlayer1Name.Clear();
+            textBoxPlayer2Name.Clear();
+
             ShowModeSelection();
         }
 
@@ -98,6 +122,11 @@ namespace PuteshestviePoSlivam
 
         private void btnBackToMode_Click(object sender, EventArgs e)
         {
+            selectedPlayerCount = 0;
+
+            textBoxPlayer1Name.Clear();
+            textBoxPlayer2Name.Clear();
+
             ShowModeSelection();
         }
         private void MainMenuForm_Load(object sender, EventArgs e)

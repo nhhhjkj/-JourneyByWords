@@ -21,7 +21,7 @@ namespace PuteshestviePoSlivam
             lblPlayer1Result.Text =
                 "Игрок 1 — " + player1Score + " очков";
 
-            lblPlayer1Result.Text =
+            lblPlayer2Result.Text =
                 "Игрок 2 — " + player2Score + " очков";
         }
 
