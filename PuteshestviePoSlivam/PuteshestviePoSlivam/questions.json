@@ -1,22 +1,122 @@
 ﻿[
   {
-    "OsetWord": "осетинское слово 1",
-    "RusWord": "русский перевод 1",
+    "OsetWord": "фыд",
+    "RusWord": "отец",
     "Difficulty": "Easy"
   },
   {
-    "OsetWord": "осетинское слово 2",
-    "RusWord": "русский перевод 2",
+    "OsetWord": "мад",
+    "RusWord": "мать",
+    "Difficulty": "Easy"
+  },
+  {
+    "OsetWord": "дон",
+    "RusWord": "вода",
+    "Difficulty": "Easy"
+  },
+  {
+    "OsetWord": "хур",
+    "RusWord": "солнце",
+    "Difficulty": "Easy"
+  },
+  {
+    "OsetWord": "арв",
+    "RusWord": "небо",
+    "Difficulty": "Easy"
+  },
+  {
+    "OsetWord": "хох",
+    "RusWord": "гора",
+    "Difficulty": "Easy"
+  },
+  {
+    "OsetWord": "хæдзар",
+    "RusWord": "дом",
+    "Difficulty": "Easy"
+  },
+  {
+    "OsetWord": "чиныг",
+    "RusWord": "книга",
+    "Difficulty": "Easy"
+  },
+  {
+    "OsetWord": "фынг",
+    "RusWord": "стол",
     "Difficulty": "Medium"
   },
   {
-    "OsetWord": "осетинское слово 3",
-    "RusWord": "русский перевод 3",
+    "OsetWord": "дуар",
+    "RusWord": "дверь",
+    "Difficulty": "Medium"
+  },
+  {
+    "OsetWord": "рухс",
+    "RusWord": "свет",
+    "Difficulty": "Medium"
+  },
+  {
+    "OsetWord": "æмбал",
+    "RusWord": "друг",
+    "Difficulty": "Medium"
+  },
+  {
+    "OsetWord": "райсом",
+    "RusWord": "утро",
+    "Difficulty": "Medium"
+  },
+  {
+    "OsetWord": "изæр",
+    "RusWord": "вечер",
+    "Difficulty": "Medium"
+  },
+  {
+    "OsetWord": "бæлас",
+    "RusWord": "дерево",
+    "Difficulty": "Medium"
+  },
+  {
+    "OsetWord": "фæндаг",
+    "RusWord": "дорога",
+    "Difficulty": "Medium"
+  },
+  {
+    "OsetWord": "фыдыбæстæ",
+    "RusWord": "родина",
     "Difficulty": "Hard"
   },
   {
-    "OsetWord": "осетинское слово 4",
-    "RusWord": "русский перевод 4",
-    "Difficulty": "Easy"
+    "OsetWord": "уарзондзинад",
+    "RusWord": "любовь",
+    "Difficulty": "Hard"
+  },
+  {
+    "OsetWord": "æгъдау",
+    "RusWord": "обычай",
+    "Difficulty": "Hard"
+  },
+  {
+    "OsetWord": "хæлардзинад",
+    "RusWord": "дружба",
+    "Difficulty": "Hard"
+  },
+  {
+    "OsetWord": "зонындзинад",
+    "RusWord": "знание",
+    "Difficulty": "Hard"
+  },
+  {
+    "OsetWord": "рæстдзинад",
+    "RusWord": "правда",
+    "Difficulty": "Hard"
+  },
+  {
+    "OsetWord": "фæллой",
+    "RusWord": "труд",
+    "Difficulty": "Hard"
+  },
+  {
+    "OsetWord": "сабырдзинад",
+    "RusWord": "мир (спокойствие)",
+    "Difficulty": "Hard"
   }
 ]

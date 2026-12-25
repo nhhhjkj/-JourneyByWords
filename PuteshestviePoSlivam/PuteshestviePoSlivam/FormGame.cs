@@ -1,10 +1,10 @@
-using System.Text.Json;
+п»їusing System.Text.Json;
+
 
 namespace PuteshestviePoSlivam
 {
     public partial class FormGame : Form
     {
-
         public class Question
         {
             public string OsetWord { get; set; }
@@ -12,14 +12,23 @@ namespace PuteshestviePoSlivam
             public string Difficulty { get; set; }
         }
 
+        public class GameRecord
+        {
+            public string Date { get; set; }
+            public string PlayerName { get; set; }
+            public int Score { get; set; }
+               
+        }
+
         private List<Question> questions = new List<Question>();
         private List<Question> currentDifficultyQuestions = new List<Question>();
 
         private int remainingTime = 30;
+        private int[,] boardNumbers = new int[5, 6];
 
         private Random random = new Random();
 
-        //Индекс предыдущего вопроса
+        // РРЅРґРµРєСЃ РїСЂРµРґС‹РґСѓС‰РµРіРѕ РІРѕРїСЂРѕСЃР°
         private int lastQuestionIndex = -1;
 
         private int playersCount = 1;
@@ -27,28 +36,27 @@ namespace PuteshestviePoSlivam
         private int player1Position = 1;
         private int player2Position = 1;
 
-        // Клетка, на которую игрок должен перейти после ответа
+        // РљР»РµС‚РєР°, РЅР° РєРѕС‚РѕСЂСѓСЋ РёРіСЂРѕРє РґРѕР»Р¶РµРЅ РїРµСЂРµР№С‚Рё РїРѕСЃР»Рµ РѕС‚РІРµС‚Р°
         private int targetPosition = 1;
 
-        // Выпало на кубике
+        // Р’С‹РїР°Р»Рѕ РЅР° РєСѓР±РёРєРµ
         private int diceNumber = 0;
 
-        // Ожидается ли ответ на вопрос
+        // РћР¶РёРґР°РµС‚СЃСЏ Р»Рё РѕС‚РІРµС‚ РЅР° РІРѕРїСЂРѕСЃ
         private bool waitingForAnswer = false;
 
         private int player1Score = 0;
         private int player2Score = 0;
 
-        // Номер игрока, чей сейчас ход
+        // РќРѕРјРµСЂ РёРіСЂРѕРєР°, С‡РµР№ СЃРµР№С‡Р°СЃ С…РѕРґ
         private int currentPlayer = 1;
 
-        // Состояние игры
+        // РЎРѕСЃС‚РѕСЏРЅРёРµ РёРіСЂС‹
         private bool gameFinished = false;
 
         private string correctAnswer = "";
         private Question currentQuestion;
         private bool askInOset = true;
-
 
         public FormGame()
         {
@@ -57,23 +65,21 @@ namespace PuteshestviePoSlivam
             dataGridViewBoard.Rows.Clear();
             dataGridViewBoard.Rows.Add(5);
 
-
             SetupBoardNumbers();
             SetupBoardStyle();
             InitializeMenuEvents();
             InitializeAnswerEvents();
             InitializeQuestions();
-            
 
+            pnlQuestion.Visible = false;
         }
-
 
         public FormGame(int playersCount, string player1Name, string player2Name) : this()
         {
             lblPlayer1Name.Text = player1Name;
             this.playersCount = playersCount;
-            
-            if(playersCount == 1)
+
+            if (playersCount == 1)
             {
                 pnlPlayer2.Visible = false;
             }
@@ -82,55 +88,52 @@ namespace PuteshestviePoSlivam
                 pnlPlayer2.Visible = true;
                 lblPlayer2Name.Text = player2Name;
             }
+
             UpdatePlayerPositions();
+        }
+
+
+        private void StopAllTimers()
+        {
+            timerQuestion.Stop();
         }
 
         private void InitializeQuestions()
         {
-            // Очищаем старый список вопросов
             questions.Clear();
 
-            // Получаем путь к JSON-файлу
             string filePath = Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory,
                 "questions.json"
             );
 
-            // Проверяем, существует ли файл
             if (!File.Exists(filePath))
             {
-                MessageBox.Show("Файл questions.json не найден!");
+                MessageBox.Show("Р¤Р°Р№Р» questions.json РЅРµ РЅР°Р№РґРµРЅ!");
                 return;
             }
 
             try
             {
-                // Читаем содержимое файла
                 string json = File.ReadAllText(filePath);
-
-                // Преобразуем JSON в список вопросов
                 questions = JsonSerializer.Deserialize<List<Question>>(json);
 
-                
-
-                // Проверяем, загрузились ли вопросы
                 if (questions == null || questions.Count == 0)
                 {
-                    MessageBox.Show("В файле нет вопросов!");
+                    MessageBox.Show("Р’ С„Р°Р№Р»Рµ questions.json РЅРµС‚ РІРѕРїСЂРѕСЃРѕРІ!");
+                    questions = new List<Question>();
                     return;
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Ошибка загрузки вопросов: " + ex.Message
-                );
+                MessageBox.Show("РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РІРѕРїСЂРѕСЃРѕРІ: " + ex.Message);
             }
         }
 
         private void InitializeMenuEvents()
         {
-            menuStripMain.ItemClicked += menuStripMain_ItemClicked;
+            gameToolStripMenuItem.DropDownItemClicked += menuStripMain_ItemClicked;
         }
 
         private void SetupBoardNumbers()
@@ -146,6 +149,7 @@ namespace PuteshestviePoSlivam
                     else
                         number = row * 6 + (5 - col) + 1;
 
+                    boardNumbers[row, col] = number;
                     dataGridViewBoard.Rows[row].Cells[col].Value = number;
                 }
             }
@@ -153,12 +157,14 @@ namespace PuteshestviePoSlivam
 
         private void SetupBoardStyle()
         {
-            // Общий стиль клеток
             dataGridViewBoard.DefaultCellStyle.Alignment =
                 DataGridViewContentAlignment.MiddleCenter;
 
+            dataGridViewBoard.DefaultCellStyle.WrapMode =
+                DataGridViewTriState.True;
+
             dataGridViewBoard.DefaultCellStyle.Font =
-                new Font("Georgia", 18, FontStyle.Bold | FontStyle.Italic);
+                new Font("Segoe UI", 10, FontStyle.Bold);
 
             dataGridViewBoard.DefaultCellStyle.ForeColor =
                 Color.FromArgb(113, 59, 53);
@@ -169,44 +175,19 @@ namespace PuteshestviePoSlivam
             dataGridViewBoard.DefaultCellStyle.SelectionBackColor =
                 Color.FromArgb(210, 172, 104);
 
-            // Старт — клетка №1
+            // РЎС‚Р°СЂС‚ вЂ” РєР»РµС‚РєР° в„–1
             dataGridViewBoard.Rows[0].Cells[0].Style.BackColor =
                 Color.FromArgb(107, 121, 80);
-
             dataGridViewBoard.Rows[0].Cells[0].Style.ForeColor =
                 Color.White;
 
-            
-
-            dataGridViewBoard.Rows[1].Cells[0].Style.BackColor =
-                Color.FromArgb(166, 75, 67);
-
-            dataGridViewBoard.Rows[2].Cells[5].Style.BackColor =
-                Color.FromArgb(166, 75, 67);
-
-            dataGridViewBoard.Rows[3].Cells[0].Style.BackColor =
-                Color.FromArgb(166, 75, 67);
-
-            // Финиш — клетка №30
+            // Р¤РёРЅРёС€ вЂ” РєР»РµС‚РєР° в„–30
             dataGridViewBoard.Rows[4].Cells[5].Style.BackColor =
                 Color.FromArgb(113, 59, 53);
-
             dataGridViewBoard.Rows[4].Cells[5].Style.ForeColor =
                 Color.White;
 
-
-            dataGridViewBoard.DefaultCellStyle.Alignment = 
-                DataGridViewContentAlignment.MiddleCenter;
-
-            dataGridViewBoard.DefaultCellStyle.WrapMode =
-                DataGridViewTriState.True;
-
-            dataGridViewBoard.DefaultCellStyle.Font =
-                new Font("Segoe UI", 10, FontStyle.Bold);
-
-
-            // Бонусные клетки — №6, 12, 18, 24
-
+            // Р‘РѕРЅСѓСЃРЅС‹Рµ РєР»РµС‚РєРё вЂ” в„–6, 12, 18, 24
             int[] bonusCells = { 6, 12, 18, 24 };
 
             foreach (int cell in bonusCells)
@@ -217,8 +198,10 @@ namespace PuteshestviePoSlivam
                 if (row % 2 == 1)
                     column = 5 - column;
 
-                dataGridViewBoard.Rows[0].Cells[5].Style.BackColor =
-                 Color.FromArgb(166, 75, 67);
+                dataGridViewBoard.Rows[row].Cells[column].Style.BackColor =
+                    Color.FromArgb(166, 75, 67);
+                dataGridViewBoard.Rows[row].Cells[column].Style.ForeColor =
+                    Color.White;
             }
         }
 
@@ -238,55 +221,55 @@ namespace PuteshestviePoSlivam
         {
             List<string> options = new List<string>();
 
-            // Добавляем правильный ответ
-            if (askInOset)
+            // Р”РѕР±Р°РІР»СЏРµРј РїСЂР°РІРёР»СЊРЅС‹Р№ РѕС‚РІРµС‚
+            string correctText = askInOset ? selectedQuestion.RusWord : selectedQuestion.OsetWord;
+            options.Add(correctText);
+
+            // Р‘РµСЂС‘Рј РЅРµРїСЂР°РІРёР»СЊРЅС‹Рµ РІР°СЂРёР°РЅС‚С‹ РёР· С‚РµРєСѓС‰РµРіРѕ СѓСЂРѕРІРЅСЏ СЃР»РѕР¶РЅРѕСЃС‚Рё, Р° РїСЂРё РЅРµС…РІР°С‚РєРµ вЂ” РёР· РѕР±С‰РµРіРѕ СЃРїРёСЃРєР°
+            List<Question> distractorPool = currentDifficultyQuestions
+                .Where(q => q != selectedQuestion)
+                .ToList();
+
+            if (distractorPool.Count < 3)
             {
-                options.Add(selectedQuestion.RusWord);
-            }
-            else
-            {
-                options.Add(selectedQuestion.OsetWord);
+                distractorPool = questions
+                    .Where(q => q != selectedQuestion)
+                    .ToList();
             }
 
-            // Получаем неправильные ответы из других вопросов
-            List<Question> otherQuestions = currentDifficultyQuestions
-            .Where(q => q != selectedQuestion)
-            .ToList();
-
-            // Если вопросов меньше четырёх, вариантов пока недостаточно
-            if (otherQuestions.Count < 3)
+            if (distractorPool.Count < 3)
             {
                 MessageBox.Show(
-                    "Для формирования четырёх вариантов нужно минимум четыре разных слова."
+                    "Р’ С„Р°Р№Р»Рµ questions.json РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ РјРёРЅРёРјСѓРј 4 СЂР°Р·РЅС‹С… СЃР»РѕРІР° РґР»СЏ С„РѕСЂРјРёСЂРѕРІР°РЅРёСЏ РІР°СЂРёР°РЅС‚РѕРІ РѕС‚РІРµС‚Р°."
                 );
-
                 return null;
             }
 
-            // Перемешиваем другие вопросы
-            for (int i = otherQuestions.Count - 1; i > 0; i--)
+            for (int i = distractorPool.Count - 1; i > 0; i--)
             {
                 int j = random.Next(i + 1);
-
-                Question temp = otherQuestions[i];
-                otherQuestions[i] = otherQuestions[j];
-                otherQuestions[j] = temp;
+                Question temp = distractorPool[i];
+                distractorPool[i] = distractorPool[j];
+                distractorPool[j] = temp;
             }
 
-            // Добавляем три неправильных ответа
-            for (int i = 0; i < 3; i++)
+            foreach (Question q in distractorPool)
             {
-                if (askInOset)
+                string candidate = askInOset ? q.RusWord : q.OsetWord;
+                if (!options.Contains(candidate))
                 {
-                    options.Add(otherQuestions[i].RusWord);
+                    options.Add(candidate);
                 }
-                else
-                {
-                    options.Add(otherQuestions[i].OsetWord);
-                }
+                if (options.Count == 4)
+                    break;
             }
 
-            // Перемешиваем все четыре варианта
+            if (options.Count < 4)
+            {
+                MessageBox.Show("РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ СЃР»РѕРІ РІ questions.json РґР»СЏ 4 РІР°СЂРёР°РЅС‚РѕРІ РѕС‚РІРµС‚Р°.");
+                return null;
+            }
+
             string[] result = options.ToArray();
             ShuffleAnswers(result);
 
@@ -296,9 +279,10 @@ namespace PuteshestviePoSlivam
         private void StartQuestionTimer()
         {
             remainingTime = 30;
-            lblTimer.Text = "Время: " + remainingTime + " сек.";
+            lblTimer.Text = "Р’СЂРµРјСЏ: " + remainingTime + " СЃРµРє.";
             timerQuestion.Start();
         }
+
         private void StopQuestionTimer()
         {
             timerQuestion.Stop();
@@ -307,24 +291,21 @@ namespace PuteshestviePoSlivam
         private void timerQuestion_Tick(object sender, EventArgs e)
         {
             remainingTime--;
-
-            lblTimer.Text = "Время: " + remainingTime + " сек.";
+            lblTimer.Text = "Р’СЂРµРјСЏ: " + remainingTime + " СЃРµРє.";
 
             if (remainingTime <= 0)
             {
                 timerQuestion.Stop();
 
-                MessageBox.Show("Время вышло! Очко не начисляется.");
+                MessageBox.Show("Р’СЂРµРјСЏ РІС‹С€Р»Рѕ! РРіСЂРѕРє РѕСЃС‚Р°С‘С‚СЃСЏ РЅР° РїСЂРµР¶РЅРµР№ РєР»РµС‚РєРµ, РѕС‡РєРё РЅРµ РЅР°С‡РёСЃР»СЏСЋС‚СЃСЏ.");
 
                 waitingForAnswer = false;
-
                 UpdatePlayerPositions();
-
 
                 if (playersCount == 2)
                 {
                     currentPlayer = currentPlayer == 1 ? 2 : 1;
-                    lblCurrentTurn.Text = "Ход игрока " + currentPlayer;
+                    lblCurrentTurn.Text = "РҐРѕРґ: РёРіРѕРєР° " + currentPlayer;
                 }
 
                 pnlQuestion.Visible = false;
@@ -332,38 +313,29 @@ namespace PuteshestviePoSlivam
             }
         }
 
-        private void menuStrip1_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
-        {
-           
-        }
-
         private void FormGame_Load(object sender, EventArgs e)
         {
-
         }
 
         private void btnRollDice_Click(object sender, EventArgs e)
         {
-            // Проверяем, закончилась ли игра
             if (gameFinished)
             {
-                MessageBox.Show("Игра уже завершена!");
+                MessageBox.Show("РРіСЂР° СѓР¶Рµ Р·Р°РІРµСЂС€РµРЅР°!");
                 return;
             }
 
-            // Проверяем, отвечает ли игрок на вопрос
             if (waitingForAnswer)
             {
-                MessageBox.Show("Сначала ответьте на задание!");
+                MessageBox.Show("РЎРЅР°С‡Р°Р»Р° РѕС‚РІРµС‚СЊС‚Рµ РЅР° Р·Р°РґР°РЅРёРµ!");
                 return;
             }
 
-            // Бросаем кубик
+            // Р‘СЂРѕСЃР°РµРј РєСѓР±РёРє РѕС‚ 1 РґРѕ 6
             diceNumber = random.Next(1, 7);
+            lblDice.Text = "РљСѓР±РёРє: " + diceNumber;
 
-            lblDice.Text = "Кубик: " + diceNumber;
-
-            // Определяем будущую позицию игрока
+            // РћРїСЂРµРґРµР»СЏРµРј С†РµР»РµРІСѓСЋ РєР»РµС‚РєСѓ
             if (currentPlayer == 1)
             {
                 targetPosition = Math.Min(player1Position + diceNumber, 30);
@@ -373,10 +345,9 @@ namespace PuteshestviePoSlivam
                 targetPosition = Math.Min(player2Position + diceNumber, 30);
             }
 
-            // Запоминаем, что теперь нужно ответить
             waitingForAnswer = true;
+            btnRollDice.Enabled = false;
 
-            // Показываем задание
             ShowQuestion();
         }
 
@@ -393,21 +364,23 @@ namespace PuteshestviePoSlivam
 
         private void ShowQuestion()
         {
+            if (questions == null || questions.Count == 0)
+            {
+                waitingForAnswer = false;
+                btnRollDice.Enabled = true;
+                MessageBox.Show("РЎРїРёСЃРѕРє РІРѕРїСЂРѕСЃРѕРІ РїСѓСЃС‚!");
+                return;
+            }
+
             string difficulty = GetDifficultyByPosition(targetPosition);
 
             currentDifficultyQuestions = questions
-                .Where(q => q.Difficulty == difficulty)
+                .Where(q => string.Equals(q.Difficulty, difficulty, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-            if (currentDifficultyQuestions.Count < 4)
+            if (currentDifficultyQuestions.Count == 0)
             {
-                MessageBox.Show(
-                    "Для этого уровня сложности необходимо минимум 4 слова!"
-                );
-
-                waitingForAnswer = false;
-                pnlQuestion.Visible = false;
-                return;
+                currentDifficultyQuestions = questions.ToList();
             }
 
             List<Question> availableQuestions = currentDifficultyQuestions;
@@ -420,11 +393,10 @@ namespace PuteshestviePoSlivam
             }
 
             int questionIndex = random.Next(availableQuestions.Count);
-
             currentQuestion = availableQuestions[questionIndex];
-
             lastQuestionIndex = questions.IndexOf(currentQuestion);
 
+            // РЎР»СѓС‡Р°Р№РЅРѕРµ РЅР°РїСЂР°РІР»РµРЅРёРµ РїРµСЂРµРІРѕРґР°
             askInOset = random.Next(2) == 0;
 
             string[] answerOptions = GetAnswerOptions(currentQuestion);
@@ -433,24 +405,24 @@ namespace PuteshestviePoSlivam
             {
                 waitingForAnswer = false;
                 pnlQuestion.Visible = false;
+                btnRollDice.Enabled = true;
                 return;
             }
 
             pnlQuestion.Visible = true;
 
+
             if (askInOset)
             {
-                lblQuestion.Text =
-                    "Выберите русский перевод слова:\n«" +
-                    currentQuestion.OsetWord + "»";
+                lblQuestion.Text = "Р’С‹Р±РµСЂРёС‚Рµ СЂСѓСЃСЃРєРёР№ РїРµСЂРµРІРѕРґ СЃР»РѕРІР°: В«" +
+                    currentQuestion.OsetWord + "В»";
 
                 correctAnswer = currentQuestion.RusWord;
             }
             else
             {
-                lblQuestion.Text =
-                    "Выберите осетинское слово для перевода:\n«" +
-                    currentQuestion.RusWord + "»";
+                lblQuestion.Text = "Р’С‹Р±РµСЂРёС‚Рµ РѕСЃРµС‚РёРЅСЃРєРѕРµ СЃР»РѕРІРѕ РґР»СЏ РїРµСЂРµРІРѕРґР°: В«" +
+                    currentQuestion.RusWord + "В»";
 
                 correctAnswer = currentQuestion.OsetWord;
             }
@@ -465,7 +437,6 @@ namespace PuteshestviePoSlivam
             lblAnswer3.Visible = true;
             lblAnswer4.Visible = true;
 
-            btnRollDice.Enabled = false;
             StartQuestionTimer();
         }
 
@@ -477,7 +448,6 @@ namespace PuteshestviePoSlivam
             lblAnswer4.Click += Answer_Click;
         }
 
-        //Bозвращает количество очков в зависимости от сложности вопроса.
         private int GetPointsByDifficulty(string difficulty)
         {
             switch (difficulty)
@@ -492,11 +462,10 @@ namespace PuteshestviePoSlivam
                     return 30;
 
                 default:
-                    return 0;
+                    return 10;
             }
         }
 
-        //Попал ли игрок на бонусную клетку.
         private bool IsBonusCell(int position)
         {
             return position == 6 ||
@@ -519,7 +488,6 @@ namespace PuteshestviePoSlivam
                 return;
 
             Label selectedAnswer = sender as Label;
-
             if (selectedAnswer == null)
                 return;
 
@@ -527,18 +495,11 @@ namespace PuteshestviePoSlivam
 
             if (selectedAnswer.Text == correctAnswer)
             {
-                // Определяем сложность вопроса
                 string difficulty = GetDifficultyByPosition(targetPosition);
-
-                // Начисляем основные баллы
                 int points = GetPointsByDifficulty(difficulty);
-
-                // Проверяем бонусную клетку
                 int bonusPoints = GetBonusPoints(targetPosition);
-
                 int totalPoints = points + bonusPoints;
 
-                // Начисляем баллы и перемещаем игрока
                 if (currentPlayer == 1)
                 {
                     player1Score += totalPoints;
@@ -550,82 +511,58 @@ namespace PuteshestviePoSlivam
                     player2Position = targetPosition;
                 }
 
+                string bonusText = bonusPoints > 0 ? $"\nР‘РѕРЅСѓСЃРЅР°СЏ РєР»РµС‚РєР°: +{bonusPoints}" : "";
                 MessageBox.Show(
-                    "Правильно!\n" +
-                    "Основные баллы: " + points + "\n" +
-                    "Бонусные баллы: " + bonusPoints + "\n" +
-                    "Всего получено: " + totalPoints
+                    "РџСЂР°РІРёР»СЊРЅРѕ!\n" +
+                    "РћСЃРЅРѕРІРЅС‹Рµ Р±Р°Р»Р»С‹: " + points +
+                    bonusText +
+                    "\nР’СЃРµРіРѕ РїРѕР»СѓС‡РµРЅРѕ: " + totalPoints
                 );
             }
             else
             {
-                // При неправильном ответе позиция не меняется
                 MessageBox.Show(
-                    "Неправильно!\nПравильный ответ: " + correctAnswer
+                    "РќРµРїСЂР°РІРёР»СЊРЅРѕ! РРіСЂРѕРє РѕСЃС‚Р°С‘С‚СЃСЏ РЅР° РїСЂРµР¶РЅРµР№ РєР»РµС‚РєРµ.\nРџСЂР°РІРёР»СЊРЅС‹Р№ РѕС‚РІРµС‚: " + correctAnswer
                 );
             }
 
-            // Завершаем обработку вопроса
             waitingForAnswer = false;
             pnlQuestion.Visible = false;
 
-            // Обновляем информацию об игроках
             UpdatePlayerPositions();
 
-            // Проверяем достижение финиша
-            if (currentPlayer == 1 && player1Position >= 30)
+            // РРіСЂР° Р·Р°РІРµСЂС€Р°РµС‚СЃСЏ СЃСЂР°Р·Сѓ, РєР°Рє С‚РѕР»СЊРєРѕ Р»СЋР±РѕР№ РёРіСЂРѕРє РґРѕСЃС‚РёРіР°РµС‚ РєР»РµС‚РєРё 30
+            if (player1Position >= 30)
             {
-                if (playersCount == 1)
-                {
-                    gameFinished = true;
-                    OpenResults(lblPlayer1Name.Text, player1Score, player2Score);
-                    return;
-                }
+                gameFinished = true;
+                SaveGameRecords();
+                OpenResults(lblPlayer1Name.Text, player1Score,player2Score);
+                return;
             }
 
-            if (currentPlayer == 2 && player2Position >= 30)
+            if (playersCount == 2 && player2Position >= 30)
             {
-                if (playersCount == 2)
-                {
-                    gameFinished = true;
-                    OpenResults(lblPlayer2Name.Text, player1Score, player2Score);
-                    return;
-                }
+                gameFinished = true;
+                SaveGameRecords();
+                OpenResults(lblPlayer2Name.Text, player1Score, player2Score);
+                return;
             }
 
-            // Если игра на двоих, передаём ход
+            // РџРµСЂРµРґР°С‡Р° С…РѕРґР° РІ СЂРµР¶РёРјРµ РЅР° РґРІРѕРёС…
             if (playersCount == 2)
             {
-                // Если первый игрок уже финишировал,
-                // второй продолжает играть
-                if (player1Position >= 30)
-                {
-                    currentPlayer = 2;
-                }
-                else if (player2Position >= 30)
-                {
-                    currentPlayer = 1;
-                }
-                else
-                {
-                    currentPlayer = currentPlayer == 1 ? 2 : 1;
-                }
-
-                lblCurrentTurn.Text = "Ход игрока " + currentPlayer;
+                currentPlayer = currentPlayer == 1 ? 2 : 1;
+                lblCurrentTurn.Text = "РҐРѕРґ РёРіСЂРѕРєР°: " + currentPlayer;
             }
 
-            // Разрешаем следующий бросок
             btnRollDice.Enabled = true;
         }
-
-
 
         private DataGridViewCell GetCellByPosition(int position)
         {
             int row = (position - 1) / 6;
             int column = (position - 1) % 6;
 
-            // Вторая и четвёртая строки нумеруются справа налево
             if (row % 2 == 1)
             {
                 column = 5 - column;
@@ -636,59 +573,120 @@ namespace PuteshestviePoSlivam
 
         private void UpdatePlayerPositions()
         {
-            // Очищаем старые обозначения
-            for (int i = 1; i <= 30; i++)
+            // Р’РѕСЃСЃС‚Р°РЅР°РІР»РёРІР°РµРј РЅРѕРјРµСЂР° РєР»РµС‚РѕРє РёР· РґРІСѓРјРµСЂРЅРѕРіРѕ РјР°СЃСЃРёРІР°
+            for (int row = 0; row < 5; row++)
             {
-                GetCellByPosition(i).Value = i.ToString();
+                for (int col = 0; col < 6; col++)
+                {
+                    int cellNum = boardNumbers[row, col];
+                    string suffix = IsBonusCell(cellNum) ? " в…" : "";
+                    dataGridViewBoard.Rows[row].Cells[col].Value = cellNum + suffix;
+                }
             }
 
-            // Первый игрок
-            GetCellByPosition(player1Position).Value =
-                player1Position + "\nИ1";
+            // РћР±РЅРѕРІР»СЏРµРј РїР°РЅРµР»СЊ СЃС‚Р°С‚РёСЃС‚РёРєРё РёРіСЂРѕРєРѕРІ
+            lblPayer1Score.Text = "РћС‡РєРё: " + player1Score;
+            lblPlayer1Position.Text = "РљР»РµС‚РєР°: " + player1Position;
 
-            // Второй игрок
             if (playersCount == 2)
             {
-                if (player1Position == player2Position)
-                {
-                    GetCellByPosition(player1Position).Value =
-                        player1Position + "\nИ1 | И2";
-                }
-                else
+                lblPayer2Score.Text = "РћС‡РєРё: " + player2Score;
+                lblPlayer2Position.Text = "РљР»РµС‚РєР°: " + player2Position;
+            }
+
+            // РћС‚РѕР±СЂР°Р¶Р°РµРј С„РёС€РєРё РёРіСЂРѕРєРѕРІ РЅР° РїРѕР»Рµ
+            if (playersCount == 2 && player1Position == player2Position)
+            {
+                GetCellByPosition(player1Position).Value =
+                    player1Position + "\n[Р1 | Р2]";
+            }
+            else
+            {
+                GetCellByPosition(player1Position).Value =
+                    player1Position + "\n[Р1]";
+
+                if (playersCount == 2)
                 {
                     GetCellByPosition(player2Position).Value =
-                        player2Position + "\nИ2";
+                        player2Position + "\n[Р2]";
                 }
+            }
+        }
+
+        private void SaveGameRecords()
+        {
+            try
+            {
+                string recordsPath = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "results.json"
+                );
+
+                List<GameRecord> records = new List<GameRecord>();
+
+                if (File.Exists(recordsPath))
+                {
+                    string existingJson = File.ReadAllText(recordsPath);
+                    if (!string.IsNullOrWhiteSpace(existingJson))
+                    {
+                        records = JsonSerializer.Deserialize<List<GameRecord>>(existingJson) ?? new List<GameRecord>();
+                    }
+                }
+
+                string dateStr = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+
+
+                records.Add(new GameRecord
+                {
+                    Date = dateStr,
+                    PlayerName =lblPlayer1Name.Text,
+                    Score = player1Score
+                });
+
+                if (playersCount == 2)
+                {
+                    records.Add(new GameRecord
+                    {
+                        Date = dateStr,
+                        PlayerName = lblPlayer2Name.Text,
+                        Score = player2Score
+                    });
+                }
+
+                var options = new JsonSerializerOptions { WriteIndented = true };
+                File.WriteAllText(recordsPath, JsonSerializer.Serialize(records, options));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ СЂРµРєРѕСЂРґ: " + ex.Message);
             }
         }
 
         private void dataGridViewBoard_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-
         }
 
         private void menuStripMain_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
         {
             switch (e.ClickedItem.Text)
             {
-                case "Завершить игру":
+                case "Р—Р°РІРµСЂС€РёС‚СЊ РёРіСЂСѓ":
                     FinishGameEarly();
                     break;
 
-                case "Главное меню":
+                case "Р“Р»Р°РІРЅРѕРµ РјРµРЅСЋ":
                     ReturnToMainMenu();
                     break;
 
-
-                case "Правила":
+                case "РџСЂР°РІРёР»Р°":
                     OpenRules();
                     break;
 
-                case "Рекорды":
+                case "Р РµРєРѕСЂРґС‹":
                     OpenRecords();
                     break;
 
-                case "Выход":
+                case "Р’С‹С…РѕРґ":
                     ExitGame();
                     break;
             }
@@ -696,12 +694,9 @@ namespace PuteshestviePoSlivam
 
         private void FinishGameEarly()
         {
-            // Останавливаем таймер и текущий вопрос
-            StopQuestionTimer();
+            StopAllTimers();
             waitingForAnswer = false;
             pnlQuestion.Visible = false;
-
-            // Отмечаем, что игра завершена
             gameFinished = true;
 
             string winner;
@@ -712,7 +707,7 @@ namespace PuteshestviePoSlivam
             }
             else if (player1Score > player2Score)
             {
-                winner = lblPlayer1Name.Text;
+                winner = lblPlayer2Name.Text;
             }
             else if (player2Score > player1Score)
             {
@@ -720,15 +715,17 @@ namespace PuteshestviePoSlivam
             }
             else
             {
-                winner = "Ничья";
+                winner = "РќРёС‡СЊСЏ";
             }
 
-            // Открываем окно итогов
+            SaveGameRecords();
             OpenResults(winner, player1Score, player2Score);
         }
 
         private void ReturnToMainMenu()
         {
+            StopAllTimers();
+
             MainMenuForm menu = Application.OpenForms
                 .OfType<MainMenuForm>()
                 .FirstOrDefault();
@@ -736,10 +733,14 @@ namespace PuteshestviePoSlivam
             if (menu != null)
             {
                 menu.Show();
-                this.Close();
             }
-        }
+            else
+            {
+                new MainMenuForm().Show();
+            }
 
+            this.Close();
+        }
 
         private void OpenRules()
         {
@@ -749,7 +750,6 @@ namespace PuteshestviePoSlivam
             }
         }
 
-
         private void OpenRecords()
         {
             using (RecordsForm records = new RecordsForm())
@@ -758,25 +758,31 @@ namespace PuteshestviePoSlivam
             }
         }
 
-
         private void ExitGame()
         {
+            StopAllTimers();
             Application.Exit();
         }
 
-
         private void OpenResults(string winner, int player1Score, int player2Score)
         {
-            timerQuestion.Stop();
+            StopAllTimers();
 
             ResultsForm results = new ResultsForm(
                 winner,
                 player1Score,
-                player2Score
+                player2Score,
+                playersCount
             );
 
             results.Show();
-            this.Hide();
+            this.Close();
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            StopAllTimers();
+            base.OnFormClosed(e);
         }
     }
 }

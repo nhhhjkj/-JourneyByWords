@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             lblRecordsTitle = new Label();
             dgvRecords = new DataGridView();
             ColPlace = new DataGridViewTextBoxColumn();
@@ -68,6 +69,14 @@
             dgvRecords.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvRecords.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvRecords.Columns.AddRange(new DataGridViewColumn[] { ColPlace, ColDate, ColPlayer, ColScore });
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = Color.FromArgb(235, 217, 184);
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle2.ForeColor = Color.SaddleBrown;
+            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
+            dgvRecords.DefaultCellStyle = dataGridViewCellStyle2;
             dgvRecords.GridColor = Color.FromArgb(196, 154, 82);
             dgvRecords.Location = new Point(30, 90);
             dgvRecords.MultiSelect = false;
@@ -118,7 +127,7 @@
             btnBack.Name = "btnBack";
             btnBack.Size = new Size(250, 40);
             btnBack.TabIndex = 2;
-            btnBack.Text = "В главное меню";
+            btnBack.Text = "Назад";
             btnBack.UseVisualStyleBackColor = false;
             btnBack.Click += btnBack_Click;
             // 

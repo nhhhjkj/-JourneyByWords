@@ -60,6 +60,7 @@
             rtbRules.Size = new Size(740, 320);
             rtbRules.TabIndex = 1;
             rtbRules.Text = resources.GetString("rtbRules.Text");
+            rtbRules.TextChanged += rtbRules_TextChanged;
             // 
             // btnBack
             // 
@@ -73,7 +74,7 @@
             btnBack.Name = "btnBack";
             btnBack.Size = new Size(250, 40);
             btnBack.TabIndex = 2;
-            btnBack.Text = "В главное меню";
+            btnBack.Text = "Назад";
             btnBack.UseVisualStyleBackColor = false;
             btnBack.Click += btnBack_Click;
             // 

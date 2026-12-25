@@ -144,7 +144,7 @@
             lblGameResult.AutoSize = true;
             lblGameResult.Font = new Font("Georgia", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 204);
             lblGameResult.ForeColor = Color.FromArgb(240, 233, 214);
-            lblGameResult.Location = new Point(205, 517);
+            lblGameResult.Location = new Point(194, 522);
             lblGameResult.Name = "lblGameResult";
             lblGameResult.Size = new Size(184, 23);
             lblGameResult.TabIndex = 3;
@@ -179,7 +179,7 @@
             btnMainMenu.Name = "btnMainMenu";
             btnMainMenu.Size = new Size(230, 45);
             btnMainMenu.TabIndex = 5;
-            btnMainMenu.Text = "В главное меню";
+            btnMainMenu.Text = "Назад";
             btnMainMenu.UseVisualStyleBackColor = false;
             btnMainMenu.Click += btnMainMenu_Click;
             // 

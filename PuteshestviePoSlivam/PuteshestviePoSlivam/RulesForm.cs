@@ -21,5 +21,10 @@ namespace PuteshestviePoSlivam
         {
             this.Close();
         }
+
+        private void rtbRules_TextChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }
